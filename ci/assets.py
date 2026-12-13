@@ -22,3 +22,14 @@ with tempfile.TemporaryDirectory() as work:
         if any(metadata[key] != expected[name][key] for key in ("size", "digest")):
             sys.exit("Release checksum or size mismatch")
         print(name, metadata["digest"])
+
+    if "--scan" in sys.argv:
+        import zipfile
+        target = Path(work) / "runtime"
+        with zipfile.ZipFile(Path(work) / "99Nights-Update.zip") as archive:
+            for entry in archive.infolist():
+                if not entry.is_dir():
+                    archive.extract(entry, target)
+        subprocess.run(["gitleaks", "dir", "--redact=100", "--no-banner", str(target)], check=True)
+        subprocess.run(["trivy", "fs", "--scanners", "vuln,misconfig",
+                        "--severity", "HIGH,CRITICAL", "--exit-code", "1", str(target)], check=True)
