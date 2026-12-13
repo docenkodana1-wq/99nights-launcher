@@ -9,7 +9,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 spec = spec_from_file_location("checks", Path(__file__).with_name("check-launcher-release.py"))
 checks = module_from_spec(spec)
 spec.loader.exec_module(checks)
-release = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["release"]
+release = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["release"]
 tag = release["tag_name"]
 expected = checks.validate_metadata(release, tag)
 with tempfile.TemporaryDirectory() as work:
